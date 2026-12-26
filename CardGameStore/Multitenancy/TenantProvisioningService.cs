@@ -14,7 +14,7 @@ namespace CardGameStore.Multitenancy;
 public class TenantProvisioningService : ITenantProvisioningService
 {
     private static readonly Regex SlugPattern = new(@"^[a-z0-9-]{1,20}$", RegexOptions.Compiled);
-    private static readonly string[] ReservedSlugs = ["public", "www", "api", "admin", "eps", "nexo"];
+    private static readonly string[] ReservedSlugs = ["public", "www", "api", "admin", "eps", "nexo", "agro"];
 
     /// <summary>Catálogo de módulos pagos reconhecidos — mesma lista que o frontend usa
     /// pra montar os checkboxes de criação/edição de tenant (ver lib/api.ts TENANT_MODULES).

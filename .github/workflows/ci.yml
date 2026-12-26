@@ -9,7 +9,7 @@
 #
 # O job de deploy exige 3 secrets no repositório (Settings → Secrets and
 # variables → Actions): DEPLOY_HOST, DEPLOY_USER e DEPLOY_SSH_KEY (chave
-# privada dedicada — gerar no VPS com ssh-keygen, ver runbook no BACKLOG).
+# privada dedicada, criada no VPS por deploy/ativar-deploy.sh).
 # DEPLOY_PORT é opcional: porta do SSH, quando não for a 22.
 # O deploy só roda com a variável de repositório DEPLOY_ENABLED=true: evita que um
 # DEPLOY_HOST antigo mande o deploy para um IP que já é de outra pessoa.
@@ -258,7 +258,7 @@ jobs:
           conexao_ok=false
           erro_sonda="$(mktemp)"
           for tentativa in 1 2 3 4 5; do
-            if ssh "${SSH_OPTS[@]}" "$USUARIO@$HOST" true 2>"$erro_sonda"; then
+            if ssh "${SSH_OPTS[@]}" "$USUARIO@$HOST" ping 2>"$erro_sonda"; then
               conexao_ok=true
               break
             fi
@@ -280,8 +280,9 @@ jobs:
             echo "::error::GITHUB_SHA inválido; deploy abortado."
             exit 1
           }
-          ssh "${SSH_OPTS[@]}" "$USUARIO@$HOST" \
-            "DEPLOY_SHA=$DEPLOY_SHA bash /opt/tenant-erp/deploy/update.sh"
+          # A chave só aceita este pedido: deploy/ci-remoto.sh roda o update.sh
+          # e publica o site agro.
+          ssh "${SSH_OPTS[@]}" "$USUARIO@$HOST" "deploy $DEPLOY_SHA"
 
       - name: Smoke test pós-deploy
         if: steps.check.outputs.configured == 'true'
@@ -290,6 +291,8 @@ jobs:
           # Pelo domínio, e não pelo IP: a origem pode aceitar só o Cloudflare.
           curl -fsS --retry 4 --retry-all-errors -o /dev/null "https://3esysten.com.br/" \
             && echo "Site respondendo 200 após o deploy."
+          curl -fsS --retry 4 --retry-all-errors -o /dev/null "https://agro.3esysten.com.br/" \
+            && echo "Site agro respondendo 200 após o deploy."
           # A Cloudflare pode devolver um 522 transitório enquanto as conexões
           # com a origem são renovadas após o restart. Repetimos por até ~1 min,
           # mas ainda falhamos o job se a API realmente continuar indisponível.
