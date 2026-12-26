@@ -32,7 +32,8 @@ services:
     image: nginx:1.27-alpine
     container_name: cardgamestore_nginx
     ports:
-      - "80:80"
+      # NGINX_BIND=127.0.0.1:8100 quando outro proxy (Caddy) já ocupa a porta 80.
+      - "${NGINX_BIND:-80}:80"
     volumes:
       # Monta o DIRETÓRIO, não o arquivo. Bind mount de arquivo único amarra o
       # inode: o `git pull` SUBSTITUI o nginx.conf (inode novo) e o container

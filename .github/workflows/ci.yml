@@ -10,6 +10,7 @@
 # O job de deploy exige 3 secrets no repositório (Settings → Secrets and
 # variables → Actions): DEPLOY_HOST, DEPLOY_USER e DEPLOY_SSH_KEY (chave
 # privada dedicada — gerar no VPS com ssh-keygen, ver runbook no BACKLOG).
+# DEPLOY_PORT é opcional: porta do SSH, quando não for a 22.
 # Sem os secrets, o job registra um aviso e pula — o CI continua funcionando.
 # =============================================================================
 name: CI/CD
@@ -211,6 +212,7 @@ jobs:
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
           DEPLOY_SHA: ${{ github.sha }}
         run: |
           # Sanitiza os secrets: remove espaços/quebras de linha, aspas e crases
@@ -225,7 +227,14 @@ jobs:
           fi
           echo "HOST sanitizado ok (tamanho=${#HOST}); conectando..."
 
+          PORTA="$(printf '%s' "${DEPLOY_PORT:-22}" | tr -d '[:space:]')"
+          if [[ ! "$PORTA" =~ ^[0-9]+$ ]]; then
+            echo "::error::DEPLOY_PORT deve conter só o número da porta SSH."
+            exit 1
+          fi
+
           SSH_OPTS=(
+            -p "$PORTA"
             -i ~/.ssh/deploy_key
             -o StrictHostKeyChecking=accept-new
             -o BatchMode=yes

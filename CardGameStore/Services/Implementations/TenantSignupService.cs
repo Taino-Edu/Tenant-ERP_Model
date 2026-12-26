@@ -73,7 +73,7 @@ public sealed class TenantSignupService : ITenantSignupService
     /// o nosso domínio.</summary>
     internal static readonly HashSet<string> SlugsReservados = new(StringComparer.OrdinalIgnoreCase)
     {
-        "public", "www", "api", "admin", "app", "mail", "email", "smtp", "ftp",
+        "public", "www", "api", "admin", "eps", "nexo", "app", "mail", "email", "smtp", "ftp",
         "dev-swagger", "swagger", "plataforma", "contador", "cliente", "clientes",
         "parceiros", "suporte", "ajuda", "status", "blog", "docs", "painel",
         "login", "entrar", "cadastro", "criar-loja", "octus", "3esysten",

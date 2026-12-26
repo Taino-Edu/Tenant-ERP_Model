@@ -35,13 +35,58 @@ TOTAL=8
 banner
 
 # =============================================================================
+# Servidor dividido: outro programa já atende na porta 80 (Caddy, nginx...).
+# Nesse caso não mexe em firewall, pacotes nem no proxy existente, e o Octus
+# escuta só em 127.0.0.1. Force com SETUP_SHARED=1 ou SETUP_SHARED=0.
+# =============================================================================
+SHARED="${SETUP_SHARED:-auto}"
+LOCAL_BIND="${NGINX_BIND:-127.0.0.1:8100}"
+if [ "$SHARED" = auto ]; then
+    SHARED=0
+    if grep -q '^NGINX_BIND=127\.0\.0\.1:' "$APP_DIR/.env" 2>/dev/null; then
+        SHARED=1
+    elif [ -n "$(ss -ltnH 'sport = :80')" ] \
+        && ! docker ps --format '{{.Names}}' 2>/dev/null | grep -qx cardgamestore_nginx; then
+        SHARED=1
+    fi
+fi
+if [ "$SHARED" = 1 ]; then
+    if [ -f "$APP_DIR/.env" ]; then
+        LOCAL_BIND=$(grep '^NGINX_BIND=' "$APP_DIR/.env" | tail -1 | cut -d= -f2-)
+        if [ -z "$LOCAL_BIND" ]; then
+            warn "A porta 80 está ocupada e o .env existente não tem NGINX_BIND."
+            warn "Acrescente NGINX_BIND=127.0.0.1:8100 em $APP_DIR/.env e rode de novo."
+            exit 1
+        fi
+    fi
+    if [[ ! "$LOCAL_BIND" =~ ^127\.0\.0\.1:[0-9]+$ ]]; then
+        warn "NGINX_BIND precisa ser 127.0.0.1:PORTA (recebido: $LOCAL_BIND)."
+        exit 1
+    fi
+    if [ -n "$(ss -ltnH "sport = :${LOCAL_BIND##*:}")" ] \
+        && ! docker ps --format '{{.Names}}' 2>/dev/null | grep -qx cardgamestore_nginx; then
+        warn "A porta ${LOCAL_BIND##*:} já está em uso. Escolha outra: export NGINX_BIND=127.0.0.1:PORTA"
+        exit 1
+    fi
+    ok "Porta 80 já ocupada: instalando ao lado do que existe, em $LOCAL_BIND"
+fi
+
+# =============================================================================
 # 1. Atualizar sistema
 # =============================================================================
 step 1 "Atualizando sistema Ubuntu..."
-apt-get update -y -qq
-apt-get upgrade -y -qq
-apt-get install -y -qq curl git openssl ufw
-ok "Sistema atualizado"
+if [ "$SHARED" = 1 ]; then
+    # Atualizar pacotes aqui poderia reiniciar o Docker e os outros sistemas.
+    for cmd in curl git openssl flock; do
+        command -v "$cmd" >/dev/null || { warn "Falta o programa '$cmd'. Instale e rode de novo."; exit 1; }
+    done
+    ok "Servidor dividido: pacotes do sistema não foram alterados"
+else
+    apt-get update -y -qq
+    apt-get upgrade -y -qq
+    apt-get install -y -qq curl git openssl ufw
+    ok "Sistema atualizado"
+fi
 
 # =============================================================================
 # 2. Instalar Docker + Docker Compose
@@ -78,13 +123,22 @@ fi
 # 3. Configurar firewall
 # =============================================================================
 step 3 "Configurando firewall UFW..."
-ufw --force reset -y 2>/dev/null || true
-ufw default deny incoming
-ufw default allow outgoing
-ufw allow ssh         comment 'SSH'
-ufw allow 80/tcp      comment 'HTTP - Cloudflare'
-ufw --force enable
-ok "Firewall: SSH(22) e HTTP(80) liberados | Resto bloqueado"
+if [ "$SHARED" = 1 ]; then
+    ok "Servidor dividido: firewall mantido como está"
+else
+    # As portas reais do SSH: liberar só a 22 trancaria para fora quem usa outra.
+    SSH_PORTS=$({ sshd -T 2>/dev/null | awk '$1 == "port" {print $2}'
+                  ss -ltnpH 2>/dev/null | awk '/"sshd"/ {sub(/.*:/, "", $4); print $4}'
+                } | sort -un)
+    ufw default deny incoming
+    ufw default allow outgoing
+    for porta in ${SSH_PORTS:-22}; do
+        ufw allow "$porta/tcp" comment 'SSH'
+    done
+    ufw allow 80/tcp comment 'HTTP - Cloudflare'
+    ufw --force enable
+    ok "Firewall: SSH(${SSH_PORTS:-22}) e HTTP(80) liberados; regras existentes mantidas"
+fi
 
 # =============================================================================
 # 4. Clonar repositório
@@ -122,6 +176,11 @@ if [ ! -f "$APP_DIR/.env" ]; then
     # devolver o endereço IPv6, que fica inacessível pro navegador (bug real já visto
     # em produção: NEXT_PUBLIC_API_URL/JwtSettings:Issuer gravados com IPv6 e o login
     # falhava silenciosamente, sem nenhuma requisição de rede sequer aparecer).
+    # Sem este e-mail não existe conta para abrir o painel /plataforma.
+    OWNER_EMAIL="${PLATFORM_OWNER_EMAIL:-}"
+    while [[ ! "$OWNER_EMAIL" =~ ^[^[:space:]@\"\'\$]+@[^[:space:]@\"\'\$]+\.[^[:space:]@\"\'\$]+$ ]]; do
+        read -r -p "  E-mail do dono da plataforma (login do painel /plataforma): " OWNER_EMAIL < /dev/tty
+    done
     PUBLIC_IP=$(curl -4 -fsSL ifconfig.me || hostname -I | tr ' ' '\n' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$' | head -1)
 
     cat > "$APP_DIR/.env" <<EOF
@@ -153,6 +212,10 @@ JWT_SECRET=${JWT_SECRET}
 # PLATFORM_OWNER_EMAIL abaixo (dono da plataforma, acesso a todos os tenants).
 ADMIN_SEED_PASSWORD=${ADMIN_SEED_PASS}
 PLATFORM_OWNER_SEED_PASSWORD=${PLATFORM_OWNER_SEED_PASS}
+PLATFORM_OWNER_EMAIL=${OWNER_EMAIL}
+
+# Documentação da API: ligue só quando precisar.
+SWAGGER_ENABLED=false
 
 # --- E-mail via Resend (resend.com — plano gratuito) ---
 SMTP_HOST=smtp.resend.com
@@ -179,7 +242,22 @@ ENCRYPTION_KEY=${ENCRYPTION_KEY}
 EOF
     chmod 600 "$APP_DIR/.env"
 
-    if [ "$RAM_MB" -lt 8192 ]; then
+    if [ "$SHARED" = 1 ]; then
+        cat >> "$APP_DIR/.env" <<EOF
+
+# --- Servidor dividido com outros sistemas: só atende localmente ---
+NGINX_BIND=${LOCAL_BIND}
+NGINX_CPUS=0.5
+NGINX_MEMORY=128M
+FRONTEND_CPUS=1.0
+FRONTEND_MEMORY=512M
+API_CPUS=1.5
+API_MEMORY=1G
+POSTGRES_CPUS=1.0
+POSTGRES_MEMORY=1G
+EOF
+        ok "Limites de servidor dividido gravados no .env (~2,6 GB no máximo)"
+    elif [ "$RAM_MB" -lt 8192 ]; then
         cat >> "$APP_DIR/.env" <<EOF
 
 # --- Limites para VPS pequena (2 vCPU / 6 GB) — ver .env.example ---
@@ -199,8 +277,8 @@ EOF
     warn "  nano $APP_DIR/.env"
     warn "Preencha: SMTP_PASSWORD e GEMINI_API_KEY"
     echo ""
-    echo -e "${BOLD}  Login inicial: admin@tenant-erp.local / ${ADMIN_SEED_PASS}${NC}"
-    echo -e "${BOLD}  (troque a senha pelo painel assim que logar — ela também está salva em $APP_DIR/.env)${NC}"
+    # Senha não vai para a tela: a saída do instalador costuma ser copiada e colada.
+    echo -e "${BOLD}  Senhas iniciais (não compartilhe): grep SEED_PASSWORD $APP_DIR/.env${NC}"
     echo ""
     echo -e "${BOLD}  Pressione ENTER após editar o .env para continuar...${NC}"
     # Com "curl | bash" o stdin é o próprio script: ler dele engoliria a próxima
@@ -216,6 +294,16 @@ fi
 step 6 "Preparando imagens Docker..."
 # Copia env para a pasta deploy ANTES de usar o compose
 cp "$APP_DIR/.env" "$APP_DIR/deploy/.env"
+
+# O proxy da máquina chega ao nginx pelo gateway do Docker. Só é seguro confiar
+# nele porque, neste modo, a porta não é acessível de fora do servidor.
+if [ "$SHARED" = 1 ]; then
+    printf '%s\n' '# Gerado por setup.sh (servidor dividido)' \
+        'set_real_ip_from 172.16.0.0/12;' 'set_real_ip_from 192.168.0.0/16;' \
+        > "$APP_DIR/deploy/nginx/proxy-local.conf"
+else
+    rm -f "$APP_DIR/deploy/nginx/proxy-local.conf"
+fi
 
 cd "$APP_DIR/deploy"
 if [ "${SETUP_BUILD_LOCAL:-0}" = "1" ]; then
@@ -348,3 +436,8 @@ echo "  ║  • Atualizar:   bash $APP_DIR/deploy/update.sh        ║"
 echo "  ║  • Reiniciar:   docker compose restart               ║"
 echo "  ╚══════════════════════════════════════════════════════╝"
 echo -e "${NC}"
+
+if [ "$SHARED" = 1 ]; then
+    DOMINIO=$(grep '^MULTITENANCY_ROOT_DOMAIN=' "$APP_DIR/.env" | cut -d= -f2-)
+    warn "Falta o proxy deste servidor encaminhar $DOMINIO e *.$DOMINIO para $LOCAL_BIND."
+fi
