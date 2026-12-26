@@ -12,6 +12,7 @@
 .agro-linha p,.agro-passos p{line-height:1.7;color:#38516d}
 .agro-fase{justify-self:start;align-self:start;padding:.375rem .75rem;border-radius:999px;font-size:.8125rem;font-weight:700}
 .agro-ok{background:#d5efdb;color:#17512c}.agro-meio{background:#fdeebf;color:#694600}
+.agro-plano{background:#dde6ee;color:#2f4760}
 .agro-duas{display:grid;gap:1rem 4rem}
 .agro-passos{display:grid;gap:2rem;margin-top:3rem}
 .agro-passos li{padding-top:1.25rem;border-top:4px solid #c5d6e2}.agro-passos li:first-child{border-color:#2f7d4a}

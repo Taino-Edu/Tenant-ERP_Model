@@ -30,6 +30,7 @@
 <a href="/" aria-label="3E Systen, início" class="marca h-12 w-[89px]"></a>
 <nav class="hidden items-center gap-5 lg:flex xl:gap-7" aria-label="Principal">
 <a href="#como" class="rounded py-3 text-sm font-semibold transition octus-accent-hover text-[#38516d]">Como funciona</a>
+<a href="#riscos" class="rounded py-3 text-sm font-semibold transition octus-accent-hover text-[#38516d]">Riscos</a>
 <a href="#familia" class="rounded py-3 text-sm font-semibold transition octus-accent-hover text-[#38516d]">Linha EPS</a>
 <a href="#situacao" class="rounded py-3 text-sm font-semibold transition octus-accent-hover text-[#38516d]">Em que ponto estamos</a>
 <a href="#contato" class="rounded py-3 text-sm font-semibold transition octus-accent-hover text-[#38516d]">Contato</a>
@@ -40,6 +41,7 @@
 <details class="relative lg:hidden"><summary class="cursor-pointer list-none rounded-xl border border-[#0b3261]/20 px-4 py-2.5 text-sm font-bold text-[#0b3261]">Menu</summary>
 <nav class="absolute right-0 top-full mt-3 flex w-60 flex-col rounded-2xl border border-[#0b3261]/10 bg-white p-3 shadow-2xl" aria-label="Principal, no celular">
 <a href="#como" class="rounded-lg px-4 py-3 font-semibold hover:bg-octus-50 text-[#38516d]">Como funciona</a>
+<a href="#riscos" class="rounded-lg px-4 py-3 font-semibold hover:bg-octus-50 text-[#38516d]">Riscos</a>
 <a href="#familia" class="rounded-lg px-4 py-3 font-semibold hover:bg-octus-50 text-[#38516d]">Linha EPS</a>
 <a href="#situacao" class="rounded-lg px-4 py-3 font-semibold hover:bg-octus-50 text-[#38516d]">Em que ponto estamos</a>
 <a href="#contato" class="rounded-lg px-4 py-3 font-semibold hover:bg-octus-50 text-[#38516d]">Contato</a>
@@ -92,17 +94,23 @@
 </tbody></table>
 <p class="agro-nota agro-claro">Este é o serviço que estamos construindo. A medição e o portal já funcionam na bancada; os alertas ainda estão em desenvolvimento.</p>
 </div></section>
-<section id="familia" class="scroll-mt-24 px-5 py-20 lg:px-8 lg:py-24"><div class="mx-auto max-w-7xl">
+<section id="riscos" class="scroll-mt-24 px-5 py-20 lg:px-8 lg:py-24"><div class="mx-auto max-w-7xl">
+<h2 class="text-3xl font-black tracking-[-0.03em] sm:text-5xl">Os riscos que queremos acompanhar.</h2>
+<p class="agro-texto">O EPS não substitui o sistema de gestão da fazenda. Ele cuida da parte que a planilha não vê: o que está acontecendo no campo agora.</p>
+<ul class="agro-linha">
+<li><h3>Falta de água no solo</h3><p>A planta costuma mostrar tarde. O sensor enterrado acompanha a umidade antes disso.</p><span class="agro-fase agro-ok">Medição na bancada</span></li><li><h3>Excesso de água</h3><p>A mesma medição ajuda a ver onde a rega ou a chuva passou do ponto.</p><span class="agro-fase agro-ok">Medição na bancada</span></li><li><h3>Leitura errada</h3><p>Descobrir quando um sensor deixou de ser confiável, antes de decidir por ele.</p><span class="agro-fase agro-meio">Em pesquisa</span></li><li><h3>Tempo e clima</h3><p>Juntar chuva, calor e geada às medições de cada ponto da lavoura.</p><span class="agro-fase agro-plano">Planejado</span></li>
+</ul></div></section>
+<section id="familia" class="scroll-mt-24 bg-octus-50 px-5 py-20 lg:px-8 lg:py-24"><div class="mx-auto max-w-7xl">
 <h2 class="text-3xl font-black tracking-[-0.03em] sm:text-5xl">A linha EPS.</h2>
 <p class="agro-texto">Peças que trabalham juntas, para a fazenda montar o que precisa, inclusive onde a internet não chega.</p>
 <ul class="agro-linha">
 <li><h3>Estação de solo</h3><p>Mede umidade e temperatura do solo. Sem conexão, guarda as leituras para enviar depois.</p><span class="agro-fase agro-ok">Na bancada</span></li><li><h3>Portal de monitoramento</h3><p>Recebe as leituras das placas e mostra a situação e o histórico de cada ponto.</p><span class="agro-fase agro-ok">Em uso interno</span></li><li><h3>Hub da fazenda</h3><p>Recebe as estações por rádio e leva os dados à internet por um único ponto de conexão.</p><span class="agro-fase agro-meio">Programado, falta testar na placa</span></li><li><h3>Módulo para veículo</h3><p>Para áreas sem internet: recolhe as leituras ao passar perto e envia quando encontra uma rede.</p><span class="agro-fase agro-meio">Programado, falta testar na placa</span></li>
 </ul></div></section>
-<section class="bg-octus-50 px-5 py-20 lg:px-8 lg:py-24"><div class="mx-auto max-w-7xl agro-duas">
+<section class="px-5 py-20 lg:px-8 lg:py-24"><div class="mx-auto max-w-7xl agro-duas">
 <h2 class="text-3xl font-black tracking-[-0.03em] sm:text-5xl">Sensor com defeito também mostra número.</h2>
 <p class="agro-texto">Uma decisão baseada em leitura errada custa água, energia e produção. Por isso a nossa pesquisa vai além de medir: queremos que o sistema perceba quando um sensor deixou de ser confiável.</p>
 </div></section>
-<section id="situacao" class="scroll-mt-24 px-5 py-20 lg:px-8 lg:py-24"><div class="mx-auto max-w-7xl">
+<section id="situacao" class="scroll-mt-24 bg-octus-50 px-5 py-20 lg:px-8 lg:py-24"><div class="mx-auto max-w-7xl">
 <h2 class="text-3xl font-black tracking-[-0.03em] sm:text-5xl">Em que ponto estamos.</h2>
 <ol class="agro-passos">
 <li><h3>Agora</h3><p>Placas na bancada enviando leituras para o portal interno.</p></li><li><h3>Janeiro de 2027</h3><p>Ensaio com dois tipos de solo, comparando os sensores com uma balança.</p></li><li><h3>Em seguida</h3><p>Teste na lavoura e medição do alcance do rádio.</p></li><li><h3>Depois</h3><p>Alertas, homologação dos equipamentos e primeiras unidades para venda.</p></li>
