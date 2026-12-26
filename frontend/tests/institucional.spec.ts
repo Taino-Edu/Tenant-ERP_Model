@@ -32,7 +32,7 @@ test.describe('Tema do site público', () => {
     await abrir(page)
     // `theme.soft` — a faixa alternada que separa uma seção da seguinte.
     expect(await corDe(page, '#planos', 'backgroundColor')).not.toBe(TRANSPARENTE)
-    expect(await corDe(page, '#contador', 'backgroundColor')).not.toBe(TRANSPARENTE)
+    expect(await corDe(page, '#clientes', 'backgroundColor')).not.toBe(TRANSPARENTE)
   })
 
   test('o texto de apoio tem a cor do tema, não a cor herdada do título', async ({ page }) => {

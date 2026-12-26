@@ -20,7 +20,7 @@ public class TenantProvisioningService : ITenantProvisioningService
     /// pra montar os checkboxes de criação/edição de tenant (ver lib/api.ts TENANT_MODULES).
     /// Módulo desconhecido na criação é rejeitado em vez de gravado silenciosamente (typo
     /// no request viraria um módulo fantasma, sem RequireModule nenhum lendo aquele nome).</summary>
-    public static readonly string[] KnownModules = ["fiscal", "estoque", "pontos", "contador", "ia", "eventos", "restaurante"];
+    public static readonly string[] KnownModules = ["fiscal", "estoque", "pontos", "contador", "ia", "eventos", "restaurante", "extras"];
 
     /// <summary>Tabela de preços vigente (decidida em 2026-07-27, ver BACKLOG e a
     /// const PLANOS de frontend/app/institucional/page.tsx, que é o que o cliente
@@ -48,10 +48,9 @@ public class TenantProvisioningService : ITenantProvisioningService
     /// da plataforma os módulos continuam escolhidos à mão, loja a loja.</summary>
     internal static readonly Dictionary<string, (string[] Modulos, int? MaxUsuarios)> RecursosDosPlanos = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["Lagoa"] = (new[] { "fiscal", "estoque", "restaurante" }, 2),
-        ["Rio"]   = (new[] { "fiscal", "estoque", "restaurante", "pontos", "contador", "eventos" }, 6),
-        // Restaurante fica fora do Mar de propósito — ver o comentário em planos.ts.
-        ["Mar"]   = (new[] { "fiscal", "estoque", "pontos", "contador", "ia", "eventos" }, null),
+        ["Lagoa"] = (new[] { "estoque" }, 2),
+        ["Rio"]   = (new[] { "estoque" }, 6),
+        ["Mar"]   = (new[] { "estoque" }, null),
     };
 
     /// <summary>Preço de tabela do plano, ou 0 se o nome não está na tabela

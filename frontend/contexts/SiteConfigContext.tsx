@@ -36,9 +36,9 @@ export const DEFAULT_SITE_CONFIG: SiteConfigDto = {
   colorNavy: '#0C3D5A',
   colorBackground: '#EBF7FD',
   colorCard: '#FFFFFF',
-  // Default permissivo (não bloqueia nada) até o fetch real responder — mesmo
-  // espírito do resto destes defaults, que espelham o comportamento atual.
-  enabledModules: ['fiscal'],
+  // Modo simples até o fetch real responder: começar com um módulo que a loja não
+  // tem faz o menu piscar e dispara chamadas que a API recusa com 403.
+  enabledModules: ['estoque'],
 }
 
 interface SiteConfigContextValue {

@@ -32,7 +32,6 @@ export { CNPJ, CNPJ_DIGITOS, CONTACTS, SOCIAL_PROFILES, telHref } from './contat
 export const NAV_LINKS = [
   { href: '/institucional#plataforma', label: 'Plataforma' },
   { href: '/institucional#recursos', label: 'Recursos' },
-  { href: '/institucional#contador', label: 'Portal do Contador' },
   { href: '/institucional#planos', label: 'Planos' },
   { href: '/institucional#clientes', label: 'Clientes' },
   { href: '/institucional#fundadores', label: 'Fundadores' },

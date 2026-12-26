@@ -10,7 +10,9 @@ import { LogOut, ShieldCheck, LayoutDashboard, Building2, UserPlus, LifeBuoy, Hi
 import clsx from 'clsx'
 import ThemeToggle from '@/components/ThemeToggle'
 
-const NAV_ITEMS = [
+// `oculto` tira a aba do menu, mas a tela continua no endereço dela. Para trazer
+// de volta, basta remover a marca.
+const NAV_ITEMS: { href: string; label: string; icon: typeof Users; permission: string; oculto?: boolean }[] = [
   { href: '/plataforma',            label: 'Visão Geral', icon: LayoutDashboard, permission: 'platform.dashboard' },
   { href: '/plataforma/tenants',    label: 'Tenants',      icon: Building2, permission: 'platform.tenants.read' },
   { href: '/plataforma/financeiro', label: 'Financeiro',   icon: Wallet, permission: 'platform.finance.read' },
@@ -18,9 +20,9 @@ const NAV_ITEMS = [
   // Quem só tem `.read` (Auditoria) vê a tela inteira; o que fecha para ela são
   // os botões de ação dentro de cada página, presos na permissão de escrita.
   { href: '/plataforma/leads',      label: 'Leads',        icon: UserPlus, permission: 'platform.leads.read' },
-  { href: '/plataforma/prospeccao', label: 'Prospecção',   icon: Search, permission: 'platform.leads.read' },
-  { href: '/plataforma/ibpt',       label: 'Tabela IBPT',  icon: FileSpreadsheet, permission: 'platform.tenants.read' },
-  { href: '/plataforma/indicacoes', label: 'Indicações',    icon: HandCoins, permission: 'platform.referrals.read' },
+  { href: '/plataforma/prospeccao', label: 'Prospecção',   icon: Search, permission: 'platform.leads.read', oculto: true },
+  { href: '/plataforma/ibpt',       label: 'Tabela IBPT',  icon: FileSpreadsheet, permission: 'platform.tenants.read', oculto: true },
+  { href: '/plataforma/indicacoes', label: 'Indicações',    icon: HandCoins, permission: 'platform.referrals.read', oculto: true },
   { href: '/plataforma/suporte',    label: 'Suporte',      icon: LifeBuoy, permission: 'platform.support.read' },
   { href: '/plataforma/logs',       label: 'Logs',         icon: History, permission: 'platform.logs' },
   { href: '/plataforma/equipe',     label: 'Equipe',       icon: Users, permission: 'platform.team.read' },
@@ -73,7 +75,7 @@ export default function PlataformaShell({ children }: { children: React.ReactNod
   // `pode` troca de identidade a cada renovação de permissões — é o que faz as
   // abas serem recalculadas sem depender de recarregar a página.
   const visibleItems = useMemo(
-    () => (checked ? NAV_ITEMS.filter(item => pode(item.permission)) : []),
+    () => (checked ? NAV_ITEMS.filter(item => !item.oculto && pode(item.permission)) : []),
     [checked, pode],
   )
 

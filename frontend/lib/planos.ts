@@ -11,8 +11,6 @@
 // preço? Muda neste arquivo e os dois lugares acompanham.
 // =============================================================================
 
-import { TENANT_MODULES } from './api'
-
 export interface Plano {
   nome: string
   /** Mensalidade em reais. */
@@ -30,11 +28,13 @@ export interface Plano {
   usuarios: string
   /** Limite real gravado no Tenant.MaxUsers — null = ilimitado. */
   maxUsers: number | null
-  /** Módulos que o plano libera (valores de TENANT_MODULES). */
+  /** Módulos que o plano libera (valores de TENANT_MODULES em api.ts). */
   modules: string[]
   inclui: string[]
 }
 
+// Toda loja nasce no modo simples (só `estoque`). O resto é ligado loja a loja no
+// painel da plataforma, quando o cliente pedir — por isso o texto diz "a pedido".
 export const PLANOS: Plano[] = [
   {
     nome: 'Lagoa',
@@ -44,7 +44,7 @@ export const PLANOS: Plano[] = [
     taxaImplantacao: 0,
     usuarios: '2 usuários no painel',
     maxUsers: 2,
-    modules: ['fiscal', 'estoque', 'restaurante'],
+    modules: ['estoque'],
     inclui: [
       'PDV e comanda',
       'Controle de estoque com variantes',
@@ -61,15 +61,13 @@ export const PLANOS: Plano[] = [
     taxaImplantacao: 0,
     usuarios: '6 usuários no painel',
     maxUsers: 6,
-    modules: ['fiscal', 'estoque', 'restaurante', 'pontos', 'contador', 'eventos'],
+    modules: ['estoque'],
     inclui: [
       'Tudo do Lagoa',
       'Crediário e contas a receber',
       'Financeiro completo, com fechamento de caixa',
-      'Programa de fidelidade por pontos',
-      'Portal do contador (ele acessa direto, sem você exportar nada)',
-      'Gestão de eventos com cobrança de entrada',
       'Perfis de acesso por funcionário',
+      'Módulo restaurante, ativado a pedido',
     ],
   },
   {
@@ -80,14 +78,11 @@ export const PLANOS: Plano[] = [
     taxaImplantacao: 0,
     usuarios: 'Usuários ilimitados',
     maxUsers: null,
-    // Restaurante é adicional opt-in: nem o plano mais alto o liga sozinho.
-    // O dono da plataforma precisa habilitá-lo explicitamente por tenant.
-    modules: TENANT_MODULES.filter(m => m.value !== 'restaurante').map(m => m.value),
+    modules: ['estoque'],
     inclui: [
       'Tudo do Rio',
-      'Assistente de IA no painel (pergunte em português sobre sua loja)',
       'Domínio próprio (suamarca.com.br)',
-      'Reservas e agendamento',
+      'Assistente de IA, eventos e pré-vendas, ativados a pedido',
       'Prioridade no suporte',
     ],
   },

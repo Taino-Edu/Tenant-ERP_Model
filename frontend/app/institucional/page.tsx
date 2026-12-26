@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { FormEvent, useEffect, useRef, useState } from 'react'
 import {
   ArrowRight, BarChart3, Boxes, Building2, Calculator, Check,
-  CheckCircle2, ChevronDown, ExternalLink, FileCheck2, HandCoins, Headphones,
+  CheckCircle2, ChevronDown, ExternalLink, HandCoins, Headphones,
   Layers3, Loader2, Mail, MessageCircle, PlayCircle, ReceiptText, Send, Smartphone,
   UtensilsCrossed, X,
 } from 'lucide-react'
@@ -41,7 +41,6 @@ const RECURSOS = [
 const COMPARATIVO = [
   ['Identidade da sua empresa', true, false, false],
   ['PDV, estoque e financeiro integrados', true, true, false],
-  ['Portal direto para o contador', true, false, false],
   ['Módulos opcionais sem poluir a operação', true, false, false],
   ['Dados da loja em ambiente isolado', true, null, null],
   ['Suporte humano próximo', true, null, false],
@@ -297,21 +296,6 @@ export default function InstitucionalPage() {
                 <p className={`mt-2 leading-7 ${theme.body}`}>{desc}</p>
                 <span className="mt-5 inline-flex items-center gap-2 text-sm font-extrabold octus-accent">Ver o fluxo funcionando <ArrowRight size={16} /></span>
               </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="contador" className={`scroll-mt-24 border-y ${theme.border} ${theme.soft}`}>
-        <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:px-8">
-          <div>
-            <p className="text-sm font-extrabold uppercase tracking-[0.2em] octus-accent">Portal do Contador</p>
-            <h2 className={`mt-4 text-3xl font-black tracking-[-0.03em] sm:text-4xl ${theme.heading}`}>Informação organizada para a loja e para quem cuida dela.</h2>
-            <p className={`mt-5 text-lg leading-8 ${theme.body}`}>Seu contador recebe acesso próprio aos dados da loja e reduz o vai e volta de planilha por mensagem.</p>
-          </div>
-          <div className={`rounded-2xl border p-7 ${theme.card}`}>
-            {['Dados da loja em um só lugar', 'Acesso separado e controlado', 'Classificação dos produtos', 'Avisos entre contador e lojista'].map(item => (
-              <div key={item} className={`flex items-center gap-3 border-b py-4 last:border-0 ${theme.border}`}><FileCheck2 size={20} className="octus-accent" /><span className={`font-semibold ${theme.heading}`}>{item}</span></div>
             ))}
           </div>
         </div>

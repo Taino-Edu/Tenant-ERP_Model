@@ -30,7 +30,7 @@ export default function TermosPage() {
       </Section>
 
       <Section title="3. Recursos da plataforma">
-        <p>Conforme o plano e os módulos habilitados, o Octus pode oferecer PDV, estoque, comandas, pagamentos, crediário, financeiro, CRM, relatórios, integrações bancárias, portal do contador, restaurante e outros recursos.</p>
+        <p>Conforme o plano e os módulos habilitados, o Octus pode oferecer PDV, estoque, comandas, pagamentos, crediário, financeiro, CRM, relatórios, integrações bancárias, restaurante e outros recursos.</p>
         <p>Comandas, orçamentos e relatórios são registros operacionais. O usuário deve conferir itens, valores, percentuais, descontos e dados fiscais antes da confirmação. Operações financeiras e fiscais podem depender de bancos, adquirentes, SEFAZ e outros terceiros.</p>
       </Section>
 

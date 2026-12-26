@@ -553,9 +553,11 @@ function VendaWizard({
   const [emitirNota, setEmitirNota] = useState(false)
   const [notaTouched, setNotaTouched] = useState(false)
 
+  const fiscalLigado = site.enabledModules.includes('fiscal')
   useEffect(() => {
+    if (!fiscalLigado) return
     fiscalApi.getConfig().then(r => setAutoEmitMethods(r.data.formasPagamentoAutoEmissao ?? [])).catch(() => {})
-  }, [])
+  }, [fiscalLigado])
 
   useEffect(() => {
     if (!notaTouched) setEmitirNota(autoEmitMethods.includes(payment))

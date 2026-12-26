@@ -45,7 +45,7 @@ const PARA_QUEM = [
   {
     icon: Calculator,
     title: 'Contadores',
-    desc: 'Você já sabe quais clientes sofrem com controle e fechamento. O Portal do Contador ainda reduz o seu próprio retrabalho com planilhas.',
+    desc: 'Você já sabe quais clientes sofrem com controle e fechamento, e eles confiam na sua indicação.',
   },
   {
     icon: Handshake,
@@ -67,8 +67,8 @@ const SINAIS = [
     porque: 'Planilha não desconta a venda sozinha. No Octus a baixa acontece no PDV, e variante (tamanho, cor, numeração) tem estoque próprio.',
   },
   {
-    fala: 'Meu contador vive pedindo XML e eu vivo procurando.',
-    porque: 'O Portal do Contador dá acesso próprio aos documentos autorizados. Acaba o vai e volta de arquivo por WhatsApp.',
+    fala: 'No fim do mês eu não sei quanto vendi nem quanto tenho a receber.',
+    porque: 'Vendas, crediário e contas ficam no mesmo painel. O fechamento sai dos registros do dia, sem planilha.',
   },
   {
     fala: 'Vendo fiado num caderno e às vezes esqueço de cobrar.',

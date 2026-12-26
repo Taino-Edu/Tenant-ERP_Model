@@ -107,11 +107,7 @@ public class TabelaPrecosSincronizadaTests
     /// <summary>A loja criada pelo site nasce com os módulos e o limite de usuários
     /// do plano escolhido (TenantSignupService lê RecursosDosPlanos). Se o backend
     /// divergir do catálogo, o lojista testa um produto por 15 dias e paga por
-    /// outro — descobre no dia em que o recurso some ou aparece.
-    ///
-    /// O Mar não declara os módulos como lista: usa TENANT_MODULES menos um item.
-    /// O parser reconhece esse formato e compara com KnownModules, que é a cópia
-    /// backend do mesmo catálogo.</summary>
+    /// outro — descobre no dia em que o recurso some ou aparece.</summary>
     [Fact]
     public void CatalogoDoFrontend_DeveLiberarOsMesmosModulosEUsuariosQueOTesteGratis()
     {
@@ -119,7 +115,7 @@ public class TabelaPrecosSincronizadaTests
 
         var itens = Regex.Matches(
             conteudo,
-            @"nome:\s*'(?<nome>[^']+)'[^}]*?maxUsers:\s*(?<max>null|\d+)[^}]*?modules:\s*(?<mods>\[[^\]]*\]|TENANT_MODULES\.filter\(m => m\.value !== '(?<fora>[a-z]+)'\)\.map\(m => m\.value\))",
+            @"nome:\s*'(?<nome>[^']+)'[^}]*?maxUsers:\s*(?<max>null|\d+)[^}]*?modules:\s*(?<mods>\[[^\]]*\])",
             RegexOptions.Singleline);
 
         itens.Should().HaveCount(TenantProvisioningService.TabelaPrecos.Count,
@@ -129,9 +125,9 @@ public class TabelaPrecosSincronizadaTests
         foreach (var item in itens.Cast<System.Text.RegularExpressions.Match>())
         {
             var plano = item.Groups["nome"].Value;
-            var modulosDoSite = item.Groups["fora"].Success
-                ? TenantProvisioningService.KnownModules.Where(m => m != item.Groups["fora"].Value).ToArray()
-                : Regex.Matches(item.Groups["mods"].Value, @"'(?<m>[a-z]+)'").Select(m => m.Groups["m"].Value).ToArray();
+            var modulosDoSite = Regex.Matches(item.Groups["mods"].Value, @"'(?<m>[a-z]+)'")
+                .Select(m => m.Groups["m"].Value).ToArray();
+            modulosDoSite.Should().BeSubsetOf(TenantProvisioningService.KnownModules);
             int? maxDoSite = item.Groups["max"].Value == "null"
                 ? null
                 : int.Parse(item.Groups["max"].Value, CultureInfo.InvariantCulture);
