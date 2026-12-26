@@ -454,7 +454,6 @@ builder.Services.AddScoped<IAlertaFiscalService>(sp => new AlertaFiscalService(
 builder.Services.AddSingleton<INfceSchemaValidator, NfceSchemaValidator>();
 builder.Services.AddScoped<IbptTaxService>();
 builder.Services.AddScoped<PlatformIbptService>();
-builder.Services.AddHostedService<IbptSyncBackgroundService>();
 builder.Services.AddScoped<IFiscalTaxEngine, ConfigurableFiscalTaxEngine>();
 builder.Services.AddScoped<INfceEmissionService>(sp => new NfceEmissionService(
     sp.GetRequiredService<AppDbContext>(),
@@ -463,11 +462,15 @@ builder.Services.AddScoped<INfceEmissionService>(sp => new NfceEmissionService(
     sp.GetRequiredService<IFiscalTaxEngine>(),
     sefaz: null,
     schemaValidator: sp.GetRequiredService<INfceSchemaValidator>()));
-builder.Services.AddHostedService<FiscalAlertBackgroundService>();
-builder.Services.AddHostedService<FiscalXmlExportBackgroundService>();
-builder.Services.AddHostedService<FiscalRetryBackgroundService>();
+if (TenantContext.FiscalLigado(builder.Configuration))
+{
+    builder.Services.AddHostedService<IbptSyncBackgroundService>();
+    builder.Services.AddHostedService<FiscalAlertBackgroundService>();
+    builder.Services.AddHostedService<FiscalXmlExportBackgroundService>();
+    builder.Services.AddHostedService<FiscalRetryBackgroundService>();
+    builder.Services.AddHostedService<SefazDistBackgroundService>();
+}
 builder.Services.AddHostedService<CrediarioEmailBackgroundService>();
-builder.Services.AddHostedService<SefazDistBackgroundService>();
 
 // ---------------------------------------------------------------------------
 // 12. CORS — origens lidas de config para facilitar deploy sem rebuild

@@ -73,6 +73,7 @@ public class ProductController : ControllerBase
         var tenantId = _tenant.TenantId;
         var schema   = _tenant.SchemaName;
         var modulos  = _tenant.EnabledModules;
+        if (!modulos.Contains("fiscal", StringComparer.OrdinalIgnoreCase)) return;
 
         _ = Task.Run(async () =>
         {

@@ -151,6 +151,7 @@ public sealed partial class IntegrationServicesController(
     }
 
     [HttpPost("fiscal/nfce")]
+    [RequireModule("fiscal")]
     [RequireIntegrationScope(IntegrationScope.FiscalWrite)]
     public async Task<ActionResult<IntegrationFiscalNoteResponse>> EmitFiscalNote(
         [FromBody] IntegrationFiscalEmissionRequest request)
@@ -195,6 +196,7 @@ public sealed partial class IntegrationServicesController(
     }
 
     [HttpPost("fiscal/nfce/{id:guid}/retry")]
+    [RequireModule("fiscal")]
     [RequireIntegrationScope(IntegrationScope.FiscalWrite)]
     public async Task<ActionResult<IntegrationFiscalNoteResponse>> RetryFiscalNote(Guid id)
     {
@@ -205,6 +207,7 @@ public sealed partial class IntegrationServicesController(
     }
 
     [HttpPost("fiscal/nfce/{id:guid}/cancel")]
+    [RequireModule("fiscal")]
     [RequireIntegrationScope(IntegrationScope.FiscalWrite)]
     public async Task<ActionResult<IntegrationFiscalNoteResponse>> CancelFiscalNote(
         Guid id, [FromBody] IntegrationFiscalCancelRequest request)

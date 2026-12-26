@@ -135,6 +135,9 @@ services:
       Vapid__Subject: "${VAPID_SUBJECT:-mailto:contato@tenant-erp.local}"
       # Integrações
       GeminiSettings__ApiKey: "${GEMINI_API_KEY}"
+      # Emissão de NFC-e, SEFAZ e IBPT. Desligado: some do painel, as rotas fiscais
+      # respondem 403 e os jobs fiscais não sobem. true religa sem perder nada.
+      Fiscal__Enabled: "${FISCAL_ENABLED:-false}"
       # IBPT compartilhado: uma credencial da plataforma alimenta a tabela
       # global; nenhuma loja precisa fornecer token próprio.
       IbptSettings__ApiKey: "${IBPT_API_KEY}"

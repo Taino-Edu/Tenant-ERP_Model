@@ -8,14 +8,14 @@ const SITE_URL = 'https://3esysten.com.br'
 const SAME_AS = SOCIAL_PROFILES.map(p => p.url)
 const TITLE = 'Octus ERP para varejo e restaurantes | 3E Systen'
 const DESCRIPTION =
-  'Conheça o Octus: ERP personalizável com PDV, estoque, fiscal, financeiro, crediário, portal do contador e módulo opcional para restaurantes. Teste grátis por 15 dias.'
+  'Conheça o Octus: ERP personalizável com PDV, estoque, financeiro, crediário, portal do contador e módulo opcional para restaurantes. Teste grátis por 15 dias.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { absolute: TITLE },
   description: DESCRIPTION,
   keywords: [
-    'ERP para varejo', 'sistema de gestão para lojas', 'PDV com NFC-e',
+    'ERP para varejo', 'sistema de gestão para lojas', 'PDV para lojas',
     'software para restaurante', 'controle de estoque', 'Octus ERP',
   ],
   alternates: { canonical: SITE_URL },

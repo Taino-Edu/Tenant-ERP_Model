@@ -47,7 +47,6 @@ export const PLANOS: Plano[] = [
     modules: ['fiscal', 'estoque', 'restaurante'],
     inclui: [
       'PDV e comanda',
-      'Emissão de NFC-e (fiscal completo)',
       'Controle de estoque com variantes',
       'Vitrine própria com subdomínio seu',
       'App instalável no celular (PWA), com sua marca',
