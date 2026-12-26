@@ -45,7 +45,7 @@ const PARA_QUEM = [
   {
     icon: Calculator,
     title: 'Contadores',
-    desc: 'Você já sabe quais clientes sofrem com nota fiscal e fechamento. O Portal do Contador ainda reduz o seu próprio retrabalho com XML.',
+    desc: 'Você já sabe quais clientes sofrem com controle e fechamento, e eles confiam na sua indicação.',
   },
   {
     icon: Handshake,
@@ -67,8 +67,8 @@ const SINAIS = [
     porque: 'Planilha não desconta a venda sozinha. No Octus a baixa acontece no PDV, e variante (tamanho, cor, numeração) tem estoque próprio.',
   },
   {
-    fala: 'Meu contador vive pedindo XML e eu vivo procurando.',
-    porque: 'O Portal do Contador dá acesso próprio aos documentos autorizados. Acaba o vai e volta de arquivo por WhatsApp.',
+    fala: 'No fim do mês eu não sei quanto vendi nem quanto tenho a receber.',
+    porque: 'Vendas, crediário e contas ficam no mesmo painel. O fechamento sai dos registros do dia, sem planilha.',
   },
   {
     fala: 'Vendo fiado num caderno e às vezes esqueço de cobrar.',
@@ -79,8 +79,8 @@ const SINAIS = [
     porque: 'Cada cliente recebe vitrine e app instalável com nome, cores, logo e domínio próprios. A marca que aparece é a dele.',
   },
   {
-    fala: 'Emito nota num programa e registro a venda em outro.',
-    porque: 'PDV e NFC-e no mesmo fluxo. É a dor mais cara de todas: digitar a mesma venda duas vezes e ainda errar em uma.',
+    fala: 'Registro a venda num lugar e dou baixa no estoque em outro.',
+    porque: 'PDV e estoque no mesmo fluxo. É a dor mais cara de todas: digitar a mesma venda duas vezes e ainda errar em uma.',
   },
   {
     fala: 'Tenho restaurante e o sistema da loja não serve.',
@@ -263,7 +263,7 @@ export default function ParceirosPage() {
 
       {/* ── O QUE VOCÊ VAI INDICAR ────────────────────────────────────── */}
       {/* Esta seção não existe por estética. O afiliado não é cliente: ele nunca
-          abriu o painel, e "ERP com PDV integrado ao fiscal" não desenha nada na
+          abriu o painel, e "ERP com PDV integrado ao estoque" não desenha nada na
           cabeça de quem vai ter que explicar isso para um lojista. Aqui ele vê
           as telas e sai com as frases prontas. */}
       <section id="o-sistema" className={`scroll-mt-24 border-y px-5 py-24 lg:px-8 ${theme.border} ${theme.soft}`}>
@@ -274,7 +274,7 @@ export default function ParceirosPage() {
               Conheça o sistema por dentro.
             </h2>
             <p className={`mt-5 text-lg leading-8 ${theme.body}`}>
-              O Octus é um ERP para varejo e restaurantes: PDV, estoque, fiscal, financeiro, crediário e uma
+              O Octus é um ERP para varejo e restaurantes: PDV, estoque, financeiro, crediário e uma
               loja online com a marca do próprio cliente. Você não precisa saber operar — precisa reconhecer
               quem tem o problema que ele resolve.
             </p>

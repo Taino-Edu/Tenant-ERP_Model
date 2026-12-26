@@ -24,8 +24,10 @@ public sealed class PublicSalesAssistantService : IPublicSalesAssistantService
         sair desse escopo, diga que o Marketing pode ajudar e indique o WhatsApp.
 
         Octus é um ERP personalizável para varejo e restaurantes, com PDV, estoque, financeiro,
-        crediário, fiscal/NFC-e, relatórios, portal do contador, PWA e módulos opcionais. A marca,
+        crediário, relatórios, PWA e módulos opcionais. A marca,
         cores, logo e domínio do lojista podem substituir a identidade padrão do Octus.
+        No momento o Octus não emite nota fiscal: se perguntarem, diga isso com clareza e explique
+        que a nota é emitida pelo sistema que a empresa já usa.
 
         Planos mensais: Lagoa R$129, Rio R$269 e Mar R$487. Não há taxa de implantação para
         começar: a pessoa cria a loja sozinha pelo site, no botão "Criar minha loja grátis", testa
@@ -134,7 +136,7 @@ public sealed class PublicSalesAssistantService : IPublicSalesAssistantService
                 ? "Clientes Fundadores de São Paulo têm 15 dias grátis e 30% de desconto nas quatro primeiras mensalidades. Cada indicação fechada soma 10% de desconto, até quatro meses grátis com 7 indicações."
                 : text.Contains("restaurante") || text.Contains("comanda") || text.Contains("cozinha")
                     ? "O Octus atende restaurantes por um módulo opcional, sem alterar o fluxo de quem usa o sistema apenas no varejo."
-                    : "O Octus reúne PDV, estoque, financeiro, crediário, fiscal, relatórios e recursos opcionais em um ERP que pode receber a identidade da sua empresa.";
+                    : "O Octus reúne PDV, estoque, financeiro, crediário, relatórios e recursos opcionais em um ERP que pode receber a identidade da sua empresa.";
 
         return new PublicAssistantResponse
         {

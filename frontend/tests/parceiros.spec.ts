@@ -46,7 +46,7 @@ test.describe('Programa de Afiliados', () => {
     await abrirParceiros(page)
 
     await expect(page.getByRole('tab', { name: 'PDV e caixa' })).toHaveAttribute('aria-selected', 'true')
-    await expect(page.locator('#painel-pdv')).toContainText('Finalizar e emitir NFC-e')
+    await expect(page.locator('#painel-pdv')).toContainText('Finalizar venda')
 
     await page.getByRole('tab', { name: 'Relatórios' }).click()
     await expect(page.getByRole('tab', { name: 'Relatórios' })).toHaveAttribute('aria-selected', 'true')

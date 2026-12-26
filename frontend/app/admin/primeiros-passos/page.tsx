@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import PageHeader from '@/components/admin/PageHeader'
+import { useSiteConfig } from '@/contexts/SiteConfigContext'
 import {
   ArrowRight,
   Banknote,
@@ -120,6 +121,9 @@ const PASSOS = [
 ]
 
 export default function PrimeirosPassosPage() {
+  const { site } = useSiteConfig()
+  const passosDaLoja = PASSOS.filter(p => p.onde !== '/admin/fiscal' || site.enabledModules.includes('fiscal'))
+
   return (
     <div className="max-w-5xl space-y-6 p-4 sm:p-6">
       <PageHeader
@@ -129,7 +133,7 @@ export default function PrimeirosPassosPage() {
       />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        {PASSOS.map(({ fase, icon: Icon, cor, titulo, onde, ondeLabel, passos, dica }, index) => (
+        {passosDaLoja.map(({ fase, icon: Icon, cor, titulo, onde, ondeLabel, passos, dica }, index) => (
           <article key={titulo} className="card flex h-full flex-col">
             <div className="mb-3 flex items-start gap-3">
               <div

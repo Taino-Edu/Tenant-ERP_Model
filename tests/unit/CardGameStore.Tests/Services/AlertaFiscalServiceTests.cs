@@ -447,7 +447,8 @@ public class AlertaFiscalServiceTests
 
         await CreateService(db).SincronizarAsync();
 
-        var alerta = await db.AlertasFiscais.SingleAsync();
+        // Só o tipo em teste: em 2027 surge também o alerta de revisão do IBS/CBS.
+        var alerta = await db.AlertasFiscais.SingleAsync(a => a.Tipo == TipoAlertaFiscal.VendaSemDocumento);
         alerta.Tipo.Should().Be(TipoAlertaFiscal.VendaSemDocumento);
         alerta.Titulo.Should().Contain("3 venda(s)");
         alerta.Detalhe.Should().Contain("75,00", "o valor sem documento é o número que o contador precisa ver");
@@ -473,7 +474,8 @@ public class AlertaFiscalServiceTests
 
         await CreateService(db).SincronizarAsync();
 
-        var alerta = await db.AlertasFiscais.SingleAsync();
+        // Só o tipo em teste: em 2027 surge também o alerta de revisão do IBS/CBS.
+        var alerta = await db.AlertasFiscais.SingleAsync(a => a.Tipo == TipoAlertaFiscal.VendaSemDocumento);
         alerta.Severidade.Should().Be(SeveridadeAlertaFiscal.Alta,
             "passando de três dias já não é 'o dia ainda não fechou'");
     }

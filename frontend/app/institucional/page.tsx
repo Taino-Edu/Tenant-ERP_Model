@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { FormEvent, useEffect, useRef, useState } from 'react'
 import {
   ArrowRight, BarChart3, Boxes, Building2, Calculator, Check,
-  CheckCircle2, ChevronDown, ExternalLink, FileCheck2, HandCoins, Headphones,
+  CheckCircle2, ChevronDown, ExternalLink, HandCoins, Headphones,
   Layers3, Loader2, Mail, MessageCircle, PlayCircle, ReceiptText, Send, Smartphone,
   UtensilsCrossed, X,
 } from 'lucide-react'
@@ -30,8 +30,8 @@ const MARKETING_WHATSAPP = CONTACTS.marketingWhatsapp
 const PlatformModuleDemo = dynamic(() => import('@/components/institucional/PlatformModuleDemo'), { ssr: false })
 
 const RECURSOS = [
-  { id: 'pdv', icon: ReceiptText, title: 'PDV e fiscal', desc: 'Venda, caixa e emissão de NFC-e no mesmo fluxo, sem redigitar informações.' },
-  { id: 'estoque', icon: Boxes, title: 'Estoque organizado', desc: 'Produtos, variantes, movimentações, alertas e cadastro fiscal em um só lugar.' },
+  { id: 'pdv', icon: ReceiptText, title: 'PDV e caixa', desc: 'Venda, pagamento e baixa de estoque no mesmo fluxo, sem redigitar informações.' },
+  { id: 'estoque', icon: Boxes, title: 'Estoque organizado', desc: 'Produtos, variantes, movimentações, alertas e cadastro em um só lugar.' },
   { id: 'financeiro', icon: Calculator, title: 'Financeiro claro', desc: 'Crediário, contas a receber, fechamento de caixa e visão real da operação.' },
   { id: 'relatorios', icon: BarChart3, title: 'Decisões com dados', desc: 'Relatórios e indicadores que mostram o que vende, o que gira e o que precisa de atenção.' },
   { id: 'experiencia', icon: Smartphone, title: 'Experiência própria', desc: 'Site e app instalável com nome, cores, logo e domínio da sua empresa.' },
@@ -40,8 +40,7 @@ const RECURSOS = [
 
 const COMPARATIVO = [
   ['Identidade da sua empresa', true, false, false],
-  ['PDV, estoque, fiscal e financeiro integrados', true, true, false],
-  ['Portal direto para o contador', true, false, false],
+  ['PDV, estoque e financeiro integrados', true, true, false],
   ['Módulos opcionais sem poluir a operação', true, false, false],
   ['Dados da loja em ambiente isolado', true, null, null],
   ['Suporte humano próximo', true, null, false],
@@ -52,6 +51,7 @@ const FAQS = [
   // Mesma resposta do FAQPage estruturado em layout.tsx.
   ['Tem taxa de implantação?', 'Não para começar. Você cria a loja pelo site, testa por 15 dias sem cartão e só paga a mensalidade do plano se continuar.'],
   ['O Octus substitui a marca da minha loja?', 'Não. Octus é a identidade padrão da plataforma; nome, logo, cores e domínio personalizados pelo cliente sempre têm prioridade.'],
+  ['O Octus emite nota fiscal?', 'No momento, não. O Octus registra a venda e o estoque; a nota é emitida pelo sistema que a sua empresa já usa para isso.'],
   ['O sistema atende restaurantes?', 'Sim. O módulo de restaurante é opcional e só aparece para os clientes que decidirem utilizá-lo.'],
   ['Como funciona o Programa Clientes Fundadores?', 'Clientes do estado de São Paulo têm 30% de desconto nas quatro primeiras mensalidades, além dos 15 dias grátis. Cada indicação fechada acrescenta 10% de desconto no mesmo período, até 100%.'],
 ]
@@ -217,7 +217,7 @@ export default function InstitucionalPage() {
             )}
             <p className="mb-5 text-sm font-extrabold uppercase tracking-[0.22em] octus-accent">Octus · gestão que veste a sua marca</p>
             {/* O eixo é GESTÃO, não venda: quem decide a compra é quem
-                administra a empresa — hoje com PDV num sistema, fiscal em outro
+                administra a empresa — hoje com PDV num sistema, estoque em outro
                 e planilha no terceiro —, não quem opera o caixa. A marca própria
                 continua no texto, mas como diferencial depois da promessa
                 central, e não no lugar dela. */}
@@ -229,7 +229,7 @@ export default function InstitucionalPage() {
               A gestão da sua empresa <span className="octus-accent">sem trocar de sistema.</span>
             </h1>
             <p className={`mt-5 max-w-2xl text-lg leading-8 sm:mt-7 sm:text-xl ${theme.body}`}>
-              PDV, estoque, fiscal, crediário e financeiro no mesmo lugar: o que sai do caixa já entra no estoque e no financeiro, sem redigitar nada em outro programa — e com a identidade da sua empresa na frente do cliente.
+              PDV, estoque, crediário e financeiro no mesmo lugar: o que sai do caixa já entra no estoque e no financeiro, sem redigitar nada em outro programa — e com a identidade da sua empresa na frente do cliente.
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:mt-9 sm:flex-row">
               <a href="#contato" className="inline-flex items-center justify-center gap-2 rounded-xl bg-octus-600 px-6 py-4 font-bold text-white shadow-xl shadow-octus-600/20 transition hover:bg-octus-700">
@@ -248,7 +248,7 @@ export default function InstitucionalPage() {
                 disputando atenção logo abaixo do CTA, no ponto em que a página
                 precisa de silêncio pro botão respirar. O conteúdo é o mesmo. */}
             <p className={`mt-7 hidden text-sm font-semibold sm:block ${theme.muted}`}>
-              Sem cartão no teste · configuração acompanhada · fiscal e venda conectados
+              Sem cartão no teste · configuração acompanhada · venda e estoque conectados
             </p>
           </div>
         </div>
@@ -296,21 +296,6 @@ export default function InstitucionalPage() {
                 <p className={`mt-2 leading-7 ${theme.body}`}>{desc}</p>
                 <span className="mt-5 inline-flex items-center gap-2 text-sm font-extrabold octus-accent">Ver o fluxo funcionando <ArrowRight size={16} /></span>
               </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="contador" className={`scroll-mt-24 border-y ${theme.border} ${theme.soft}`}>
-        <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:px-8">
-          <div>
-            <p className="text-sm font-extrabold uppercase tracking-[0.2em] octus-accent">Portal do Contador</p>
-            <h2 className={`mt-4 text-3xl font-black tracking-[-0.03em] sm:text-4xl ${theme.heading}`}>Fiscal organizado para a loja e para quem cuida dela.</h2>
-            <p className={`mt-5 text-lg leading-8 ${theme.body}`}>Seu contador recebe acesso próprio aos documentos autorizados, acompanha notas e reduz o vai e volta de XML por mensagem.</p>
-          </div>
-          <div className={`rounded-2xl border p-7 ${theme.card}`}>
-            {['XMLs e notas em um só lugar', 'Acesso separado e controlado', 'Cadastro fiscal de produtos', 'Avisos entre contador e lojista'].map(item => (
-              <div key={item} className={`flex items-center gap-3 border-b py-4 last:border-0 ${theme.border}`}><FileCheck2 size={20} className="octus-accent" /><span className={`font-semibold ${theme.heading}`}>{item}</span></div>
             ))}
           </div>
         </div>

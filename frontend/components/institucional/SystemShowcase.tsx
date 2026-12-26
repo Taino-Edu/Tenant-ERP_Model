@@ -3,7 +3,7 @@
 // SystemShowcase.tsx — As telas do Octus, para quem vai indicar o Octus.
 //
 // O afiliado precisa saber o que está apresentando. Descrição em texto não
-// resolve: "PDV integrado ao fiscal" não desenha nada na cabeça de um contador
+// resolve: "PDV integrado ao estoque" não desenha nada na cabeça de um contador
 // que nunca abriu o sistema.
 //
 // As telas abaixo são DESENHADAS EM CÓDIGO, não capturas de tela. A escolha é
@@ -97,7 +97,7 @@ function TelaPdv() {
         </div>
         <div className="mt-5 flex items-center justify-center gap-2 rounded-lg py-2.5 text-xs font-black"
           style={{ backgroundColor: CYAN, color: NAVY }}>
-          <ShoppingCart size={14} /> Finalizar e emitir NFC-e
+          <ShoppingCart size={14} /> Finalizar venda
         </div>
       </div>
     </div>
@@ -200,8 +200,8 @@ function TelaVitrine() {
 const ABAS: Aba[] = [
   {
     id: 'pdv', label: 'PDV e caixa', tela: TelaPdv,
-    titulo: 'A venda e a nota fiscal no mesmo movimento',
-    desc: 'O operador bipa, escolhe a forma de pagamento e finaliza. A NFC-e sai do mesmo fluxo, sem redigitar nada em outro programa — que é onde a loja costuma perder tempo e errar.',
+    titulo: 'A venda e o estoque no mesmo movimento',
+    desc: 'O operador bipa, escolhe a forma de pagamento e finaliza. O estoque baixa no mesmo fluxo, sem redigitar nada em outro programa — que é onde a loja costuma perder tempo e errar.',
   },
   {
     id: 'estoque', label: 'Estoque', tela: TelaEstoque,

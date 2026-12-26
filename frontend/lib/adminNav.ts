@@ -35,6 +35,9 @@ export interface NavSection {
  * mesmas rotas e permissões, mas aparecem como subpáginas apenas dentro da
  * área ativa. Isso preserva links, atalhos e controle de acesso sem obrigar o
  * usuário a memorizar a arquitetura interna do produto.
+ *
+ * Modo simples: loja nova nasce só com o módulo `estoque`, e o que tem `module`
+ * fica escondido até a plataforma ligar. `extras` junta as telas de apoio.
  */
 export const NAV_SECTIONS: NavSection[] = [
   {
@@ -51,7 +54,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { href: '/admin/venda-avulsa', label: 'Frente de Caixa', icon: ShoppingBag, perm: 'pdv', short: 'Caixa' },
       { href: '/admin/comanda', label: 'Comandas', icon: Users, badge: 'LIVE', perm: 'comandas', short: 'Comanda' },
       { href: '/admin/comanda/restaurante', label: 'Restaurante', icon: UtensilsCrossed, perm: 'restaurante', module: 'restaurante' },
-      { href: '/admin/reservas', label: 'Pré-vendas', icon: ClipboardList, perm: 'estoque', module: 'estoque' },
+      { href: '/admin/reservas', label: 'Pré-vendas', icon: ClipboardList, perm: 'estoque', module: 'extras' },
     ],
   },
   {
@@ -84,24 +87,24 @@ export const NAV_SECTIONS: NavSection[] = [
     label: 'Comunicação',
     icon: Megaphone,
     items: [
-      { href: '/admin/site', label: 'Site e aparência', icon: Palette, perm: null, adminOnly: true },
       { href: '/admin/qrcodes', label: 'QR Codes e mesas', icon: QrCode, perm: 'qrcodes', module: 'restaurante' },
-      { href: '/admin/anuncios', label: 'Anúncios', icon: Megaphone, perm: 'anuncios' },
-      { href: '/admin/mensageria', label: 'Mensageria', icon: MessageSquare, perm: 'anuncios' },
-      { href: '/admin/email', label: 'E-mail', icon: Mail, perm: null, adminOnly: true },
+      { href: '/admin/anuncios', label: 'Anúncios', icon: Megaphone, perm: 'anuncios', module: 'extras' },
+      { href: '/admin/mensageria', label: 'Mensageria', icon: MessageSquare, perm: 'anuncios', module: 'extras' },
+      { href: '/admin/email', label: 'E-mail', icon: Mail, perm: null, adminOnly: true, module: 'extras' },
       { href: '/admin/eventos', label: 'Eventos', icon: PartyPopper, perm: 'eventos', module: 'eventos' },
-      { href: '/admin/timer', label: 'Timers', icon: Timer, perm: 'timers' },
+      { href: '/admin/timer', label: 'Timers', icon: Timer, perm: 'timers', module: 'extras' },
     ],
   },
   {
     label: 'Configurações',
     icon: Settings,
     items: [
+      { href: '/admin/site', label: 'Site e aparência', icon: Palette, perm: null, adminOnly: true },
       { href: '/admin/configuracoes', label: 'Minhas preferências', icon: Settings, perm: null },
       // adminOnly: dado de cobrança é do dono da loja, não de quem opera o caixa.
       // O backend enforça o mesmo com [Authorize(Roles = "Admin")].
       { href: '/admin/assinatura', label: 'Assinatura', icon: ReceiptText, perm: null, adminOnly: true },
-      { href: '/admin/integracoes', label: 'Integrações', icon: Plug, perm: null, adminOnly: true },
+      { href: '/admin/integracoes', label: 'Integrações', icon: Plug, perm: null, adminOnly: true, module: 'extras' },
       { href: '/admin/ia-config', label: 'Assistente de IA', icon: Sparkles, perm: null, adminOnly: true, module: 'ia' },
       { href: '/admin/lgpd', label: 'LGPD e auditoria', icon: Shield, perm: 'lgpd' },
     ],
@@ -112,7 +115,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { href: '/admin/primeiros-passos', label: 'Guia inicial', icon: Rocket, perm: null },
       { href: '/admin/suporte', label: 'Suporte', icon: LifeBuoy, perm: 'suporte' },
-      { href: '/admin/sobre', label: 'Sobre o sistema', icon: Info, perm: null },
+      { href: '/admin/sobre', label: 'Sobre o sistema', icon: Info, perm: null, module: 'extras' },
     ],
   },
 ]

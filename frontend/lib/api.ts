@@ -903,6 +903,7 @@ export const TENANT_MODULES = [
   { value: 'ia',       label: 'Assistente de IA',     description: 'Chat com IA (Gemini) sobre estoque e devedores' },
   { value: 'eventos',  label: 'Gestão de Eventos',    description: 'Cadastro de eventos e cobrança de entrada' },
   { value: 'restaurante', label: 'Restaurante',        description: 'Mesas, QR Code, cozinha, salão e produção (comanda é do plano base)' },
+  { value: 'extras',   label: 'Telas extras',         description: 'Pré-vendas, anúncios, mensageria, e-mail próprio, timers e integrações' },
 ] as const
 
 /** O catálogo de planos vive em `lib/planos.ts` — um só, compartilhado com o

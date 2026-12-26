@@ -22,13 +22,13 @@ type DemoConfig = {
 
 const DEMOS: Record<Exclude<ModuleDemoId, 'restaurante'>, DemoConfig> = {
   pdv: {
-    title: 'PDV e fiscal por dentro',
-    subtitle: 'Venda, pagamento e NFC-e no mesmo fluxo',
-    steps: ['Adicionar itens', 'Receber', 'Emitir NFC-e'],
+    title: 'PDV e caixa por dentro',
+    subtitle: 'Venda, pagamento e estoque no mesmo fluxo',
+    steps: ['Adicionar itens', 'Receber', 'Concluir venda'],
     descriptions: [
       'O operador busca ou bipa os produtos e confere o carrinho em uma única tela.',
       'A forma de pagamento entra no fechamento sem redigitar o valor da venda.',
-      'A NFC-e é emitida no mesmo movimento e fica disponível para consulta.',
+      'A venda baixa o estoque no mesmo movimento e fica disponível para consulta.',
     ],
     icon: ReceiptText,
   },
@@ -98,7 +98,7 @@ function PdvScreen({ step }: { step: number }) {
       </section>
       <aside className={`flex flex-col justify-between rounded-xl border p-4 transition ${step > 0 ? 'border-octus-400/60 bg-octus-500/[0.06]' : 'border-white/10 bg-[#1a1a1f]'}`}>
         <div><p className="text-[10px] font-bold uppercase text-slate-500">Total da venda</p><p className="mt-1 text-3xl font-black text-white">R$ 184,40</p><div className="mt-5 grid grid-cols-2 gap-2">{['PIX', 'Débito', 'Crédito', 'Dinheiro'].map((item, i) => <span key={item} className={`rounded-lg border px-2 py-2 text-center text-xs font-bold ${step === 1 && i === 0 ? 'border-octus-400 bg-octus-500/20 text-octus-300' : 'border-white/10 text-slate-400'}`}>{item}</span>)}</div></div>
-        <div className={`mt-5 flex items-center justify-center gap-2 rounded-lg py-3 text-sm font-black ${step === 2 ? 'bg-emerald-500 text-white' : 'bg-octus-500 text-[#071f3d]'}`}>{step === 2 ? <><Check size={16} />NFC-e emitida</> : <><CreditCard size={16} />Finalizar venda</>}</div>
+        <div className={`mt-5 flex items-center justify-center gap-2 rounded-lg py-3 text-sm font-black ${step === 2 ? 'bg-emerald-500 text-white' : 'bg-octus-500 text-[#071f3d]'}`}>{step === 2 ? <><Check size={16} />Venda concluída</> : <><CreditCard size={16} />Finalizar venda</>}</div>
       </aside>
     </div>
   )

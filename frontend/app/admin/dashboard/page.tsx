@@ -575,7 +575,7 @@ export default function DashboardPage() {
             </div>
           )}
 
-          {dp.panels.preVenda && (
+          {dp.panels.preVenda && site.enabledModules.includes('extras') && (
             <div className="card">
               <button onClick={togglePanelPreVenda} className="w-full flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-gray-300 flex items-center gap-2">

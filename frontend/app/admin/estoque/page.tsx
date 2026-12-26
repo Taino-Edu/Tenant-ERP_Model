@@ -439,6 +439,8 @@ function ProductModal({
   onClose:    () => void
   onSave:     (p: Partial<Product>) => Promise<void>
 }) {
+  const { site } = useSiteConfig()
+  const fiscalLigado = site.enabledModules.includes('fiscal')
   const [form, setForm]         = useState<Partial<Product>>(product ?? { stockQuantity: 0, minimumStock: 5, priceInCents: 0, costPriceInCents: 0 })
   const [saving, setSaving]     = useState(false)
   const [fiscalAberto, setFiscalAberto] = useState(false)
@@ -488,16 +490,16 @@ function ProductModal({
     // Validação em JS (e não `required` no input): campo obrigatório dentro do <details>
     // fechado é invisível pro browser, que aborta o submit sem mostrar nada — a tela
     // "não fazia nada" ao clicar em Salvar.
-    if (ncmIncompleto) {
+    if (fiscalLigado && ncmIncompleto) {
       toast.error(`NCM precisa de 8 dígitos — você digitou ${form.ncm!.length}. Ex.: 1905.90.90 é 19059090.`)
       return
     }
-    if (cestObrigatorio && !form.cest) {
+    if (fiscalLigado && cestObrigatorio && !form.cest) {
       setFiscalAberto(true)
       toast.error(`CEST é obrigatório para o CSOSN ${naturezaSelecionada?.csosn}. Abra "Classificação e transparência tributária".`)
       return
     }
-    if (cestIncompleto) {
+    if (fiscalLigado && cestIncompleto) {
       setFiscalAberto(true)
       toast.error(`CEST precisa de 7 dígitos — você digitou ${form.cest!.length}.`)
       return
@@ -559,6 +561,7 @@ function ProductModal({
             </select>
           </div>
 
+          {fiscalLigado && (<>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="label">NCM</label>
@@ -654,6 +657,7 @@ function ProductModal({
               </div>
             </div>
           </details>
+          </>)}
 
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -1022,14 +1026,22 @@ function EstoqueContent() {
   const fetch = async () => {
     setLoading(true)
     try {
-      const [prodRes, catRes, natRes] = await Promise.all([productApi.listAdmin(), categoryApi.list(), fiscalApi.listNaturezas()])
+      const [prodRes, catRes] = await Promise.all([productApi.listAdmin(), categoryApi.list()])
       setProducts(prodRes.data)
       setCategories(catRes.data)
-      setNaturezas(natRes.data)
     } catch (err) { toast.error(getErrorMessage(err, 'Erro ao carregar produtos')) }
     finally { setLoading(false) }
   }
   useEffect(() => { fetch() }, [])
+
+  // Separado da lista: com o fiscal desligado a API responde 403 aqui, e isso
+  // não pode impedir a loja de ver os próprios produtos.
+  const fiscalLigado = site.enabledModules.includes('fiscal')
+  useEffect(() => {
+    if (!fiscalLigado) return
+    fiscalApi.listNaturezas().then(r => setNaturezas(r.data))
+      .catch(err => toast.error(getErrorMessage(err, 'Erro ao carregar naturezas de operação')))
+  }, [fiscalLigado])
 
   const filtered = products
     .filter(p => {

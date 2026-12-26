@@ -60,6 +60,19 @@ test.describe('navegação do admin', () => {
     expect(isItemVisible(restaurante, contexto({ enabledModules: ['restaurante'] }))).toBe(true)
   })
 
+  test('loja nova abre no modo simples', () => {
+    const visiveis = visibleSections(contexto({ isAdmin: true, enabledModules: ['estoque'] }))
+      .flatMap(section => section.items).map(item => item.href)
+
+    expect(visiveis).toEqual([
+      '/admin/dashboard', '/admin/venda-avulsa', '/admin/comanda', '/admin/estoque',
+      '/admin/usuarios', '/admin/crediario', '/admin/perfis',
+      '/admin/financeiro', '/admin/contas-receber', '/admin/relatorios',
+      '/admin/site', '/admin/configuracoes', '/admin/assinatura', '/admin/lgpd',
+      '/admin/primeiros-passos', '/admin/suporte',
+    ])
+  })
+
   test('a barra do celular respeita permissão e módulo', () => {
     const semNada = tabBarItems(contexto({ hasPerm: () => false, enabledModules: [] }))
     expect(semNada).toEqual([])

@@ -98,8 +98,13 @@ export default function ComandaPage() {
   }, [])
 
   // Config de emissão automática de nota fiscal (usada pelo fechamento de comanda)
+  const fiscalLigado = site.enabledModules.includes('fiscal')
   useEffect(() => {
+    if (!fiscalLigado) return
     fiscalApi.getConfig().then(r => setAutoEmitMethods(r.data.formasPagamentoAutoEmissao ?? [])).catch(() => {})
+  }, [fiscalLigado])
+
+  useEffect(() => {
     productApi.listAdmin().then(r => setAllProducts(r.data.filter(p => p.isActive))).catch(() => {})
   }, [])
 

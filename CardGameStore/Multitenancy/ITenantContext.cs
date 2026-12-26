@@ -41,16 +41,37 @@ public interface ITenantContext
 
 public class TenantContext : ITenantContext
 {
+    /// <summary>Chave geral do fiscal (Fiscal:Enabled, env FISCAL_ENABLED no compose).
+    /// Ausente = ligado.</summary>
+    public static bool FiscalLigado(IConfiguration? configuration) =>
+        configuration?.GetValue("Fiscal:Enabled", true) ?? true;
+
+    private readonly bool _fiscalLigado;
+
+    public TenantContext(IConfiguration? configuration = null)
+    {
+        _fiscalLigado = FiscalLigado(configuration);
+        EnabledModules = SemFiscalSeDesligado(["fiscal"]);
+    }
+
     public Guid TenantId { get; private set; } = TenantConstants.TenantZeroId;
     public string SchemaName { get; private set; } = TenantConstants.TenantZeroSchema;
-    public string[] EnabledModules { get; private set; } = new[] { "fiscal" };
+    public string[] EnabledModules { get; private set; }
     public bool IsExplicitlySet { get; private set; }
 
     public void Set(Guid tenantId, string schemaName, string[] enabledModules)
     {
         TenantId = tenantId;
         SchemaName = schemaName;
-        EnabledModules = enabledModules;
+        EnabledModules = SemFiscalSeDesligado(enabledModules);
         IsExplicitlySet = true;
     }
+
+    // Todo caminho (request, hub, job, scope manual) passa por Set(), então filtrar
+    // aqui desliga o fiscal em todas as lojas sem alterar o que está no catálogo:
+    // religar a chave devolve o módulo a quem já o tinha.
+    private string[] SemFiscalSeDesligado(string[] modulos) =>
+        _fiscalLigado
+            ? modulos
+            : modulos.Where(m => !m.Equals("fiscal", StringComparison.OrdinalIgnoreCase)).ToArray();
 }
