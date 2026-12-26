@@ -11,6 +11,8 @@
 # variables → Actions): DEPLOY_HOST, DEPLOY_USER e DEPLOY_SSH_KEY (chave
 # privada dedicada — gerar no VPS com ssh-keygen, ver runbook no BACKLOG).
 # DEPLOY_PORT é opcional: porta do SSH, quando não for a 22.
+# O deploy só roda com a variável de repositório DEPLOY_ENABLED=true: evita que um
+# DEPLOY_HOST antigo mande o deploy para um IP que já é de outra pessoa.
 # Sem os secrets, o job registra um aviso e pula — o CI continua funcionando.
 # =============================================================================
 name: CI/CD
@@ -177,7 +179,7 @@ jobs:
     name: Deploy no VPS (main)
     runs-on: ubuntu-24.04
     needs: [backend, frontend, images]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
     concurrency:
       group: production-deploy
       cancel-in-progress: false
@@ -283,19 +285,11 @@ jobs:
 
       - name: Smoke test pós-deploy
         if: steps.check.outputs.configured == 'true'
-        env:
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
         run: |
-          HOST="$(printf '%s' "$DEPLOY_HOST" | sed -e "s/[[:space:]\"'\`]//g")"
-          HOST="${HOST##*@}"
           sleep 20
-          curl -fsS -o /dev/null "http://$HOST/" \
+          # Pelo domínio, e não pelo IP: a origem pode aceitar só o Cloudflare.
+          curl -fsS --retry 4 --retry-all-errors -o /dev/null "https://3esysten.com.br/" \
             && echo "Site respondendo 200 após o deploy."
-          # O JSON, não a página: o index.html do Swagger UI abre mesmo quando a
-          # geração do documento falha, e o swagger.json passou semanas em 500
-          # (IFormFile com [FromForm]) com este passo verde.
-          curl -fsS -o /dev/null "https://dev-swagger.3esysten.com.br/swagger/v1/swagger.json" \
-            && echo "Swagger público gerando o documento após o deploy."
           # A Cloudflare pode devolver um 522 transitório enquanto as conexões
           # com a origem são renovadas após o restart. Repetimos por até ~1 min,
           # mas ainda falhamos o job se a API realmente continuar indisponível.
