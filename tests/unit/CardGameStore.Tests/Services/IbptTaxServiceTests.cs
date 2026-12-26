@@ -21,6 +21,7 @@
 
 using System.Net;
 using System.Runtime.CompilerServices;
+using CardGameStore.Common;
 using CardGameStore.Data;
 using CardGameStore.Models.PostgreSQL;
 using CardGameStore.Multitenancy;
@@ -72,10 +73,12 @@ public class IbptTaxServiceTests
             var query = System.Web.HttpUtility.ParseQueryString(request.RequestUri!.Query);
             NcmsConsultados.Add(query["codigo"] ?? "");
 
-            const string corpo = """
+            // Ano corrente: com data fixa, a tabela simulada vence na virada do ano.
+            var ano = BrazilTime.NowBr().Year;
+            var corpo = $$"""
                 {"Codigo":"95044000","UF":"SP","EX":0,"Descricao":"Jogos",
                  "Nacional":12.5,"Estadual":18.0,"Importado":15.5,"Municipal":0.0,
-                 "Tipo":"0","VigenciaInicio":"01/01/2026","VigenciaFim":"31/12/2026",
+                 "Tipo":"0","VigenciaInicio":"01/01/{{ano}}","VigenciaFim":"31/12/{{ano}}",
                  "Chave":"ABC123","Versao":"26.1.A","Fonte":"IBPT"}
                 """;
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
@@ -410,7 +413,9 @@ public class IbptTaxServiceTests
             Ncm = "95044000", Uf = "SP", Importado = false,
             PercentualFederal = 9.9m, PercentualEstadual = 9.9m, PercentualMunicipal = 0m,
             AtualizadoEm = DateTime.UtcNow,                       // baixada agora…
-            VigenciaFim = DateTime.UtcNow.AddDays(-1),            // …mas já vencida
+            // …mas já vencida. Ontem no dia de Brasília, como o serviço compara: em
+            // UTC, "ontem" ainda é hoje no Brasil entre 21h e meia-noite.
+            VigenciaFim = DateTime.SpecifyKind(BrazilTime.NowBr().Date.AddDays(-1), DateTimeKind.Utc),
         });
         await catalog.SaveChangesAsync();
 
