@@ -1033,10 +1033,9 @@ o usuário conferir no celular de verdade assim que puder.
   verde dispara deploy automático via SSH (`update.sh` no VPS) + smoke test.
   **Pendente de ativação**: cadastrar 3 secrets no GitHub (Settings → Secrets
   and variables → Actions): `DEPLOY_HOST` (IP do VPS), `DEPLOY_USER` (ex:
-  root) e `DEPLOY_SSH_KEY`. Gerar a chave dedicada NO VPS:
-  `ssh-keygen -t ed25519 -f ~/.ssh/gh_deploy -N "" && cat ~/.ssh/gh_deploy.pub
-  >> ~/.ssh/authorized_keys && cat ~/.ssh/gh_deploy` — o conteúdo privado
-  impresso vai no secret. Sem os secrets o job de deploy pula com aviso, o CI
+  root) e `DEPLOY_SSH_KEY`. A chave dedicada é criada NO VPS por
+  `deploy/ativar-deploy.sh` e só consegue atualizar o sistema. O deploy também
+  exige a variável `DEPLOY_ENABLED=true`. Sem os secrets o job de deploy pula com aviso, o CI
   continua normal.
 - **Corrigido — idempotência no pagamento de crediário**: duplo clique/retry
   em `POST /api/crediarios/{id}/pagamento` podia debitar duas vezes. Agora o
