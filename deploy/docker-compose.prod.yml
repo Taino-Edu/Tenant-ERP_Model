@@ -11,7 +11,9 @@
 #
 # Acesso público: via domínio configurado em APP_URL (Cloudflare → porta 80)
 #
-# DIMENSIONAMENTO (VPS atual: 8 vCPU / 32 GB):
+# DIMENSIONAMENTO (padrão: 8 vCPU / 32 GB):
+# Cada limite pode ser trocado no .env (API_MEMORY, POSTGRES_CPUS...). Valores para
+# uma VPS de 2 vCPU / 6 GB estão no fim do .env.example.
 # Os limites abaixo somam ~7,5 vCPU e ~7,5 GB, deixando folga larga pro SO e
 # page cache. Antes eram ~1,6 GB no total — ou seja, ~5% da RAM da máquina, com
 # o Postgres preso em 512 MB numa VPS de 32 GB (era o gargalo mais caro e mais
@@ -52,8 +54,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '0.5'
-          memory: 256M
+          cpus: "${NGINX_CPUS:-0.5}"
+          memory: ${NGINX_MEMORY:-256M}
     logging:
       driver: "json-file"
       options:
@@ -82,8 +84,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '1.0'
-          memory: 1G
+          cpus: "${FRONTEND_CPUS:-1.0}"
+          memory: ${FRONTEND_MEMORY:-1G}
     logging:
       driver: "json-file"
       options:
@@ -195,8 +197,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '2.0'
-          memory: 2G
+          cpus: "${API_CPUS:-2.0}"
+          memory: ${API_MEMORY:-2G}
     logging:
       driver: "json-file"
       options:
@@ -230,8 +232,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '2.0'
-          memory: 4G
+          cpus: "${POSTGRES_CPUS:-2.0}"
+          memory: ${POSTGRES_MEMORY:-4G}
     logging:
       driver: "json-file"
       options:

@@ -61,6 +61,19 @@ if ! docker compose version &>/dev/null; then
 fi
 ok "Docker Compose: $(docker compose version --short)"
 
+# VPS pequena: um pico de memória sem swap faz o kernel matar o Postgres ou a API.
+RAM_MB=$(awk '/^MemTotal:/ {print int($2 / 1024)}' /proc/meminfo)
+if [ "$RAM_MB" -lt 8192 ] && [ -z "$(swapon --show --noheadings)" ] && [ ! -e /swapfile ]; then
+    if fallocate -l 2G /swapfile && chmod 600 /swapfile \
+        && mkswap /swapfile >/dev/null && swapon /swapfile; then
+        echo '/swapfile none swap sw 0 0' >> /etc/fstab
+        ok "Swap de 2 GB criado (máquina com ${RAM_MB} MB de RAM)"
+    else
+        rm -f /swapfile
+        warn "Não consegui criar o swap — a instalação segue sem ele"
+    fi
+fi
+
 # =============================================================================
 # 3. Configurar firewall
 # =============================================================================
@@ -164,6 +177,23 @@ IP_HASH_SALT=${IP_SALT}
 # antiga viram ilegíveis pra sempre. Faça backup deste valor.
 ENCRYPTION_KEY=${ENCRYPTION_KEY}
 EOF
+    chmod 600 "$APP_DIR/.env"
+
+    if [ "$RAM_MB" -lt 8192 ]; then
+        cat >> "$APP_DIR/.env" <<EOF
+
+# --- Limites para VPS pequena (2 vCPU / 6 GB) — ver .env.example ---
+NGINX_CPUS=0.5
+NGINX_MEMORY=128M
+FRONTEND_CPUS=1.0
+FRONTEND_MEMORY=768M
+API_CPUS=1.5
+API_MEMORY=1536M
+POSTGRES_CPUS=1.5
+POSTGRES_MEMORY=2G
+EOF
+        ok "Limites de VPS pequena gravados no .env"
+    fi
     ok ".env criado com senhas geradas automaticamente (APP_URL=http://${PUBLIC_IP})"
     warn "Edite o .env antes de continuar:"
     warn "  nano $APP_DIR/.env"
@@ -173,26 +203,44 @@ EOF
     echo -e "${BOLD}  (troque a senha pelo painel assim que logar — ela também está salva em $APP_DIR/.env)${NC}"
     echo ""
     echo -e "${BOLD}  Pressione ENTER após editar o .env para continuar...${NC}"
-    read -r
+    # Com "curl | bash" o stdin é o próprio script: ler dele engoliria a próxima
+    # linha em vez de esperar o ENTER.
+    read -r < /dev/tty
 else
     ok ".env já existe, mantendo"
 fi
 
 # =============================================================================
-# 6. Build das imagens Docker (na própria máquina)
+# 6. Imagens Docker (prontas do GHCR; SETUP_BUILD_LOCAL=1 compila aqui)
 # =============================================================================
-step 6 "Buildando imagens Docker (pode demorar ~5 min na primeira vez)..."
-# Copia env para a pasta deploy ANTES do build
+step 6 "Preparando imagens Docker..."
+# Copia env para a pasta deploy ANTES de usar o compose
 cp "$APP_DIR/.env" "$APP_DIR/deploy/.env"
 
 cd "$APP_DIR/deploy"
-docker compose -f docker-compose.prod.yml build --no-cache
-ok "Imagens buildadas com sucesso"
+if [ "${SETUP_BUILD_LOCAL:-0}" = "1" ]; then
+    docker compose -f docker-compose.prod.yml build --no-cache
+    ok "Imagens compiladas nesta máquina"
+else
+    # Mesma origem do update.sh. O frontend do GHCR já vem com o domínio oficial
+    # embutido no build: para outro domínio, use SETUP_BUILD_LOCAL=1.
+    SETUP_SHA=$(git -C "$APP_DIR" rev-parse HEAD)
+    for par in "cardgamestore_api:tenant-erp-api" "cardgamestore_frontend:tenant-erp-frontend"; do
+        remoto="ghcr.io/taino-edu/${par##*:}:${SETUP_SHA}"
+        if ! docker pull --quiet "$remoto" >/dev/null; then
+            warn "Não foi possível baixar $remoto."
+            warn "Confira se a CI da main terminou, ou rode com SETUP_BUILD_LOCAL=1."
+            exit 1
+        fi
+        docker tag "$remoto" "${par%%:*}:latest"
+    done
+    ok "Imagens do commit ${SETUP_SHA:0:7} baixadas do GHCR"
+fi
 
 # =============================================================================
 # 6b. Chaves VAPID (push do navegador)
 # =============================================================================
-# Precisa rodar DEPOIS do build: quem gera o par é a própria API
+# Precisa rodar DEPOIS do passo 6: quem gera o par é a própria API
 # (WebPush.VapidHelper, via `gen-vapid`), então a imagem tem que existir.
 # Sem estas chaves o push do navegador é um no-op silencioso — a feature
 # inteira já esteve implementada ponta a ponta e nunca funcionou em produção
@@ -243,15 +291,23 @@ docker compose -f docker-compose.prod.yml up -d
 
 # Aguarda a API ficar saudável
 echo -n "  Aguardando API inicializar"
-for i in {1..30}; do
+API_OK=false
+for _ in {1..60}; do
     if docker compose -f docker-compose.prod.yml exec -T api curl -sf http://localhost:5000/health &>/dev/null 2>&1; then
         echo ""
         ok "API respondendo"
+        API_OK=true
         break
     fi
     echo -n "."
     sleep 3
 done
+if [ "$API_OK" != true ]; then
+    echo ""
+    warn "A API não respondeu em 3 minutos. Veja a causa com:"
+    warn "  cd $APP_DIR/deploy && docker compose -f docker-compose.prod.yml logs --tail=100 api"
+    exit 1
+fi
 
 # =============================================================================
 # 8. Agendar backup diário (cron) + backup inicial
