@@ -1,0 +1,25 @@
+.agro-texto{margin-top:1.25rem;max-width:42rem;font-size:1.125rem;line-height:1.75;color:#38516d}
+.agro-texto.agro-claro,.agro-nota.agro-claro{color:#cbd5e1}
+.agro-legenda{padding:.75rem 1.25rem;text-align:center;font-size:.8125rem;color:#f3e3da;background:#3d1c0d}
+.agro-pares{width:100%;margin-top:3rem;border-collapse:collapse;text-align:left}
+.agro-pares th{width:50%;padding:0 1.5rem 1rem 0;font-size:.9375rem;font-weight:700;color:#7fd0e6}
+.agro-pares td{padding:1.125rem 1.5rem 1.125rem 0;border-top:1px solid #ffffff2e;font-size:1.125rem;line-height:1.5;vertical-align:top;color:#cbd5e1}
+.agro-pares td+td{font-weight:700;color:#fff}
+.agro-nota{margin-top:2rem;max-width:42rem;font-size:.9375rem;line-height:1.6}
+.agro-linha{margin-top:3rem;border-top:2px solid #071f3d}
+.agro-linha li{display:grid;gap:.5rem 2rem;padding:1.5rem 0;border-bottom:1px solid #0b326126}
+.agro-linha h3,.agro-passos h3{font-size:1.25rem;font-weight:800;line-height:1.3}
+.agro-linha p,.agro-passos p{line-height:1.7;color:#38516d}
+.agro-fase{justify-self:start;align-self:start;padding:.375rem .75rem;border-radius:999px;font-size:.8125rem;font-weight:700}
+.agro-ok{background:#d5efdb;color:#17512c}.agro-meio{background:#fdeebf;color:#694600}
+.agro-duas{display:grid;gap:1rem 4rem}
+.agro-passos{display:grid;gap:2rem;margin-top:3rem}
+.agro-passos li{padding-top:1.25rem;border-top:4px solid #c5d6e2}.agro-passos li:first-child{border-color:#2f7d4a}
+.agro-passos p{margin-top:.5rem}
+.agro-portas{display:grid;gap:1rem;margin-top:3rem}
+.agro-portas a{display:flex;flex-direction:column;height:100%;padding:1.5rem;border:1px solid #ffffff40;border-radius:1rem;transition:background .15s}
+.agro-portas a:hover{background:#ffffff14}.agro-portas a:focus-visible{outline:3px solid #ffd978;outline-offset:3px}
+.agro-portas strong{font-size:1.25rem}.agro-portas span{margin:.5rem 0 1.5rem;line-height:1.6;color:#cbd5e1}
+.agro-portas em{margin-top:auto;font-style:normal;font-weight:700;color:#7fd0e6}
+@media(min-width:768px){.agro-linha li{grid-template-columns:15rem 1fr 16rem}.agro-linha .agro-fase{justify-self:end}.agro-duas{grid-template-columns:1fr 1fr;align-items:center}.agro-duas .agro-texto{margin-top:0}.agro-passos{grid-template-columns:repeat(4,1fr)}.agro-portas{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:480px){.agro-pares td,.agro-pares th{font-size:1rem;padding-right:.875rem}}
