@@ -13,6 +13,12 @@
 .agro-fase{justify-self:start;align-self:start;padding:.375rem .75rem;border-radius:999px;font-size:.8125rem;font-weight:700}
 .agro-ok{background:#d5efdb;color:#17512c}.agro-meio{background:#fdeebf;color:#694600}
 .agro-plano{background:#dde6ee;color:#2f4760}
+.agro-numeros{display:grid;gap:2rem 4rem;margin-top:3rem}
+.agro-numeros div{padding-top:1.25rem;border-top:4px solid #1b7a96}
+.agro-numeros dt{font-size:1.875rem;font-weight:900;letter-spacing:-.03em;line-height:1.15}
+.agro-numeros dd{margin-top:.75rem;max-width:32rem;line-height:1.7;color:#38516d}
+.agro-fonte{margin-top:1.5rem;max-width:42rem;font-size:.875rem;line-height:1.6;color:#526981}
+.agro-fonte a{text-decoration:underline;color:#14607a}
 .agro-duas{display:grid;gap:1rem 4rem}
 .agro-passos{display:grid;gap:2rem;margin-top:3rem}
 .agro-passos li{padding-top:1.25rem;border-top:4px solid #c5d6e2}.agro-passos li:first-child{border-color:#2f7d4a}
@@ -22,5 +28,5 @@
 .agro-portas a:hover{background:#ffffff14}.agro-portas a:focus-visible{outline:3px solid #ffd978;outline-offset:3px}
 .agro-portas strong{font-size:1.25rem}.agro-portas span{margin:.5rem 0 1.5rem;line-height:1.6;color:#cbd5e1}
 .agro-portas em{margin-top:auto;font-style:normal;font-weight:700;color:#7fd0e6}
-@media(min-width:768px){.agro-linha li{grid-template-columns:15rem 1fr 16rem}.agro-linha .agro-fase{justify-self:end}.agro-duas{grid-template-columns:1fr 1fr;align-items:center}.agro-duas .agro-texto{margin-top:0}.agro-passos{grid-template-columns:repeat(4,1fr)}.agro-portas{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:768px){.agro-numeros{grid-template-columns:1fr 1fr}.agro-linha li{grid-template-columns:15rem 1fr 16rem}.agro-linha .agro-fase{justify-self:end}.agro-duas{grid-template-columns:1fr 1fr;align-items:center}.agro-duas .agro-texto{margin-top:0}.agro-passos{grid-template-columns:repeat(4,1fr)}.agro-portas{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:480px){.agro-pares td,.agro-pares th{font-size:1rem;padding-right:.875rem}}
